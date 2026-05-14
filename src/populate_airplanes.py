@@ -1,9 +1,11 @@
-import requests
-import psycopg2
-
 import os
+
+import psycopg2
+import requests
 from dotenv import load_dotenv
+
 load_dotenv()
+
 
 def get_airplanes_data():
     """Получает данные о самолётах через Opensky API"""
@@ -12,26 +14,29 @@ def get_airplanes_data():
         response = requests.get(url, timeout=10)
         response.raise_for_status()
         data = response.json()
-        return data.get('states', []) if data else []
+        return data.get("states", []) if data else []
     except requests.RequestException:
         return []
+
 
 def populate_airplanes():
     conn = None
     cur = None
     try:
         conn = psycopg2.connect(
-            host = os.getenv('HOST'),
-            database = os.getenv('DATABASE'),
-            user = os.getenv('USER'),
-            password = os.getenv('PASSWORD')
+            host=os.getenv("HOST"),
+            database=os.getenv("DATABASE"),
+            user=os.getenv("USER"),
+            password=os.getenv("PASSWORD"),
         )
         cur = conn.cursor()
 
         airplanes = get_airplanes_data()
         for airplane in airplanes:
             # Упрощённая логика: берём первую страну из списка (в реальности нужна геопривязка)
-            country_id = 1  # В реальном проекте — логика определения страны по координатам
+            country_id = (
+                1  # В реальном проекте — логика определения страны по координатам
+            )
 
             cur.execute(
                 """INSERT INTO airplanes
@@ -46,9 +51,15 @@ def populate_airplanes():
                 country_id = EXCLUDED.country_id,
                 last_seen = CURRENT_TIMESTAMP""",
                 (
-                    airplane[0], airplane[1], airplane[2], airplane[6], airplane[5],
-                    airplane[7], airplane[9], country_id
-                )
+                    airplane[0],
+                    airplane[1],
+                    airplane[2],
+                    airplane[6],
+                    airplane[5],
+                    airplane[7],
+                    airplane[9],
+                    country_id,
+                ),
             )
 
         conn.commit()
@@ -60,6 +71,7 @@ def populate_airplanes():
         if conn:
             cur.close()
             conn.close()
+
 
 if __name__ == "__main__":
     populate_airplanes()
