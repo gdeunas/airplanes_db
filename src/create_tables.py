@@ -1,8 +1,10 @@
-import psycopg2
-
 import os
+
+import psycopg2
 from dotenv import load_dotenv
+
 load_dotenv()
+
 
 def create_tables():
     conn = None
@@ -10,13 +12,12 @@ def create_tables():
 
     try:
         db_params = {
-            'host': os.getenv('HOST'),
-            'database': os.getenv('DATABASE'),
-            'user': os.getenv('USER'),
-            'password': os.getenv('PASSWORD'),
-            'port': int(os.getenv('PORT'))
+            "host": os.getenv("HOST"),
+            "database": os.getenv("DATABASE"),
+            "user": os.getenv("USER"),
+            "password": os.getenv("PASSWORD"),
+            "port": int(os.getenv("PORT")),
         }
-
 
         conn = psycopg2.connect(**db_params)
         cur = conn.cursor()
@@ -61,6 +62,7 @@ def create_tables():
             cur.close()
         if conn:
             conn.close()
+
 
 if __name__ == "__main__":
     create_tables()
