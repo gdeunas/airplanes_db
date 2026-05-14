@@ -49,7 +49,7 @@ def create_tables():
         cur.execute(create_airplanes_table)
 
         conn.commit()
-        print("Таблицы успешно созданы!")
+        # print("Таблицы успешно созданы!")
 
     # except psycopg2.OperationalError as e:
     #    print(f"Ошибка подключения к БД: {e}")
